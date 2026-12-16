@@ -61,3 +61,11 @@ test('additional conditional charge events are not hidden behind the primary rat
     } } } };
     assert.equal(priceLabel(a), '$2 / 1,000 Place + $3 / 1,000 E-mail found');
 });
+
+test('use catalog artwork for missing images, prefer an uploaded Store image', () => {
+    const tool = { ...actor(1), name: 'doda-jobs-scraper' };
+    const html = image => renderCatalog(groupActors({ groups: [] }, [{...tool, pictureUrl: image}]), 1);
+    assert.ok(html(null).includes('https://data.chimeramind.com/assets/actor-icons/doda-jobs-scraper.png'));
+    assert.ok(html('https://example.org/store.png').includes('src="https://example.org/store.png"'));
+    assert.ok(!html('https://example.org/store.png').includes('actor-icons/'));
+});

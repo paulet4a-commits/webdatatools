@@ -2,6 +2,28 @@ import { priceLabel } from './catalog.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const artwork = new Set([
+    'allabolag-company-scraper',
+    'autohero-scraper',
+    'cardekho-used-cars-scraper',
+    'carsensor-used-cars-scraper',
+    'carwow-scraper',
+    'chotot-scraper',
+    'doda-jobs-scraper',
+    'drom-cars-scraper',
+    'hellowork-jobs-scraper',
+    'infostud-jobs-scraper',
+    'kufar-scraper',
+    'md999-classifieds-scraper',
+    'mynavi-tenshoku-jobs-scraper',
+    'pakwheels-scraper',
+    'polovniautomobili-scraper',
+    'ruten-scraper',
+    'sslv-scraper',
+    'taiwan-591-property-scraper',
+    'taiwan-8891-cars-scraper',
+]);
+
 const monitors = [
     ['linkedin-company-posts-scraper','linkedin-company-posts','Track LinkedIn company posts','Compare two snapshots of a public company page to find new posts, edits and changes in engagement.'],
     ['website-to-markdown','website-to-markdown','Check a page for edits','Compare the Markdown from two successful exports of the same URL before updating your knowledge base.'],
@@ -18,7 +40,8 @@ export function renderCatalog(groups, total, checkedAt = new Date()) {
     ).join('');
     const cards = groups.map((group, index) => `<section class="catalog-group" data-group="${index}"><h2>${esc(group.name)}</h2><div class="grid">${group.actors.map(a => {
         const d = a.actor;
-        const icon = d.pictureUrl ? `<img src="${esc(d.pictureUrl)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : '<div class="ph"></div>';
+        const picture = d.pictureUrl || (artwork.has(a.slug) ? `https://data.chimeramind.com/assets/actor-icons/${a.slug}.png` : null);
+        const icon = picture ? `<img src="${esc(picture)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : '<div class="ph"></div>';
         return `<a class="card" href="https://apify.com/webdatatools/${a.slug}">${icon}<div><strong>${esc(d.title ?? a.title)}</strong><p>${esc(a.blurb)}</p><span class="price">${esc(priceLabel(d) || 'See pricing on Apify')}</span></div></a>`;
     }).join('')}</div></section>`).join('');
     return `<!doctype html>
