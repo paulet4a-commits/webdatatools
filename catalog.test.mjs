@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { renderCatalog } from './render.mjs';
 import { fetchPublicActors, groupActors, priceLabel } from './catalog.mjs';
 
 const actor = n => ({ id: `id${n}`, name: `tool-${n}`, username: 'webdatatools', title: `Tool ${n}` });
@@ -28,6 +29,21 @@ test('public actors missing from the manifest remain visible and duplicate manif
     const groups = groupActors({ groups: [{ name: 'Known', actors: [{ slug: 'tool-1' }, { slug: 'tool-1' }, { slug: 'private-tool' }] }] }, [actor(1), actor(2)]);
     assert.deepEqual(groups.map(g => g.actors.map(a => a.slug)), [['tool-1'], ['tool-2']]);
 });
+test('repeat workflows only appear for live Actors and keep catalog attribution', () => {
+    const candidates = ['linkedin-company-posts-scraper','website-to-markdown','lazada-scraper','taiwan-591-property-scraper'];
+    const pages = ['linkedin-company-posts','website-to-markdown','lazada-price-tracker','taiwan-591-rentals'];
+    for (const [i, name] of candidates.entries()) {
+        const html = renderCatalog(groupActors({}, [{...actor(i),name}]), 1);
+        const links = [...html.matchAll(/href="(https:\/\/data\.chimeramind\.com\/start\/[^"]*repeat_use_20261216[^"]*)"/g)];
+        assert.equal(links.length,1);
+        const url = new URL(links[0][1].replaceAll('&amp;','&'));
+        assert.equal(url.pathname, '/start/'+pages[i]+'/');
+        assert.equal(url.searchParams.get('utm_source'),'webdatatools-catalog');
+        assert.equal(url.searchParams.get('utm_content'),pages[i]);
+    }
+    assert.doesNotMatch(renderCatalog([],0),/repeat_use_20261216/);
+});
+
 test('catalog uses the current Store price and never the future or start-event price', () => {
     const a = { currentPricingInfo: { pricingPerEvent: { actorChargeEvents: {
         start: { isOneTimeEvent: true, eventPriceUsd: 0.1 },

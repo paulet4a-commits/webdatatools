@@ -2,9 +2,20 @@ import { priceLabel } from './catalog.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const monitors = [
+    ['linkedin-company-posts-scraper','linkedin-company-posts','Track LinkedIn company posts','Compare two snapshots of a public company page to find new posts, edits and changes in engagement.'],
+    ['website-to-markdown','website-to-markdown','Check a page for edits','Compare the Markdown from two successful exports of the same URL before updating your knowledge base.'],
+    ['lazada-scraper','lazada-price-tracker','Track prices on Lazada','Match products by country and item ID. See the price difference in local currency and percent.'],
+    ['taiwan-591-property-scraper','taiwan-591-rentals','Follow Taipei rents on 591','Match rental IDs and compare monthly prices in TWD. A missing listing can simply fall outside your search results.'],
+];
+
 export function renderCatalog(groups, total, checkedAt = new Date()) {
     const entries = groups.flatMap(g => g.actors);
     if (entries.length !== total || new Set(entries.map(a => a.slug)).size !== total) throw new Error('Rendered catalog does not match the public Store');
+    const active = new Set(entries.map(a => a.slug));
+    const repeat = monitors.filter(([actor]) => active.has(actor)).map(([,slug,title,description]) =>
+        `<article class="workflow"><h3>${esc(title)}</h3><p>${esc(description)}</p><a href="https://data.chimeramind.com/start/${slug}/?utm_source=webdatatools-catalog&amp;utm_medium=referral&amp;utm_campaign=repeat_use_20261216&amp;utm_content=${slug}">Get the input and comparison tool →</a></article>`
+    ).join('');
     const cards = groups.map((group, index) => `<section class="catalog-group" data-group="${index}"><h2>${esc(group.name)}</h2><div class="grid">${group.actors.map(a => {
         const d = a.actor;
         const icon = d.pictureUrl ? `<img src="${esc(d.pictureUrl)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : '<div class="ph"></div>';
@@ -42,10 +53,11 @@ input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:
 </style></head><body><div class="wrap">
 <a class="skip" href="#catalog">Skip to tools</a><main>
 <h1>Web data tools.<br>Choose the task. Get structured output.</h1>
-<p class="lede">${total} focused tools on the Apify Store for extracting fields, collecting video listings and preparing website content. Run them from the Apify input form, your code or a compatible AI agent. Each Actor has its own pricing and limits.</p>
+<p class="lede">${total} focused tools on the Apify Store for tracking company posts, comparing prices, exporting video listings and preparing website content. Run them from the Apify input form, your code or a compatible AI agent. Each Actor has its own pricing and limits.</p>
 <p class="lede"><a href="https://apify.com/webdatatools">Apify Store profile</a> · <a href="https://data.chimeramind.com/guides/">Guides &amp; API examples</a></p>
 <div class="actions"><a class="button primary" href="#catalog">Find a tool</a><a class="button" href="#agent-setup">Set up an AI agent</a></div>
 <h2>Start with a workflow</h2><div class="grid">
+${repeat}
 <article class="workflow"><h3>Extract fields from a page</h3><p>Start with one page and one field, check the output, then adapt the selector to your product title or price.<br>Static HTML only; choose the browser version for JavaScript content.</p><a href="https://data.chimeramind.com/start/website-fields/?utm_source=webdatatools-catalog&amp;utm_medium=referral&amp;utm_campaign=flagship_20261023">Get the small starter input →</a><p><a href="https://apify.com/webdatatools/css-selector-extractor-js">Need JavaScript rendering?</a></p></article>
 <article class="workflow"><h3>Build a YouTube inventory</h3><p>Start with 10 public videos from one channel. Check video IDs, titles and URLs before exporting CSV.<br>Video listings do not include transcripts or private analytics.</p><a href="https://data.chimeramind.com/start/youtube-channel-inventory/?utm_source=webdatatools-catalog&amp;utm_medium=referral&amp;utm_campaign=flagship_20261023">Get the channel inventory recipe →</a><p><a href="https://data.chimeramind.com/start/youtube-upload-monitor/?utm_source=webdatatools-catalog&amp;utm_medium=referral&amp;utm_campaign=flagship_20261023">Compare uploads between runs</a></p></article>
 <article class="workflow"><h3>Prepare content for RAG</h3><p>Input: a website and a page limit.<br>Output: clean Markdown per page, with optional chunking and change detection.<br>Uses static HTML; JavaScript-only content may be missing.</p><a href="https://apify.com/webdatatools/website-to-markdown">Open Website to Markdown →</a></article>
