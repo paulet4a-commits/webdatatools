@@ -47,11 +47,16 @@ export function groupActors(manifest, actors) {
 }
 
 export function priceLabel(actor) {
-    const events = Object.values(actor.currentPricingInfo?.pricingPerEvent?.actorChargeEvents ?? {});
+    const events = Object.entries(actor.currentPricingInfo?.pricingPerEvent?.actorChargeEvents ?? {})
+        .filter(([id]) => id !== 'apify-actor-start')
+        .map(([,event]) => event);
     const recurring = events.filter(e => !e.isOneTimeEvent).sort((a, b) => Number(!!b.isPrimaryEvent) - Number(!!a.isPrimaryEvent));
     return recurring.map(event => {
         const usd = event.eventTieredPricingUsd?.FREE?.tieredEventPriceUsd ?? event.eventPriceUsd;
         if (typeof usd !== 'number' || !Number.isFinite(usd) || usd < 0) return '';
-        return `$${(usd * 1000).toFixed(2).replace(/\.00$/, '')} / 1,000 ${event.eventTitle ?? 'results'}`;
+        const rate = Number((usd * 1000).toFixed(9));
+        const label = Number.isInteger(rate) ? rate : rate.toLocaleString('en-US', { useGrouping:false, minimumFractionDigits:2, maximumFractionDigits:9 });
+        const unit = event.eventTitle === 'apify-default-dataset-item' ? 'results' : event.eventTitle;
+        return `$${label} / 1,000 ${unit ?? 'results'}`;
     }).filter(Boolean).join(' + ');
 }

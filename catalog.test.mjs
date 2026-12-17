@@ -69,3 +69,17 @@ test('use catalog artwork for missing images, prefer an uploaded Store image', (
     assert.ok(html('https://example.org/store.png').includes('src="https://example.org/store.png"'));
     assert.ok(!html('https://example.org/store.png').includes('actor-icons/'));
 });
+
+test('a tiered start without a one-time flag is not a recurring result', () => {
+    const tier = usd => ({ FREE: { tieredEventPriceUsd: usd } });
+    const item = { eventTitle: 'apify-default-dataset-item', eventTieredPricingUsd: tier(0.000024) };
+    const actor = { currentPricingInfo: { pricingPerEvent: { actorChargeEvents: {
+        'apify-actor-start': { eventTitle:'Actor Start', eventTieredPricingUsd:tier(0.00005) },
+        'apify-default-dataset-item': item,
+    } } } };
+    assert.equal(priceLabel(actor), '$0.024 / 1,000 results');
+    for (const [usd, expected] of [[0.000105,'0.105'],[0.000097,'0.097'],[0.000175,'0.175'],[0.0008,'0.80']]) {
+        item.eventTieredPricingUsd = tier(usd);
+        assert.equal(priceLabel(actor), '$' + expected + ' / 1,000 results');
+    }
+});
